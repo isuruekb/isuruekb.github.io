@@ -1,182 +1,48 @@
-// Wait for the DOM to fully load before initializing particles
-document.addEventListener("DOMContentLoaded", function () {
-    const isDarkMode = document.body.classList.contains("dark");
-    const particleColor = isDarkMode ? "#ffffff" : "#000000"; // White for dark mode, black for light mode
+{
+const SKILLS=[
+  ['code','Programming languages',['C#','TypeScript','SQL','JavaScript','HTML5','CSS3 / SCSS']],
+  ['server','Backend',['ASP.NET Core Web API','Entity Framework Core','.NET','RESTful APIs','SignalR','OAuth 2.0','JWT','ASP.NET MVC']],
+  ['db','Databases',['Microsoft SQL Server','PostgreSQL','Query optimisation','MySQL','Vector databases','SQL Server Management Studio (SSMS)','pgAdmin','MySQL Workbench']],
+  ['ui','Frontend',['Angular','TypeScript','RxJS (state management)','ngx-formly','Angular Material','Responsive design','Web accessibility','React','Next.js','Razor Pages','Bootstrap','Tailwind CSS']],
+  ['shield','Architecture',['RESTful API design','Microservices','Monolithic','MVC','Monorepo']],
+  ['spark','AI and LLM',['LLM-based AI agents','Retrieval-augmented generation (RAG)','AI chatbots','Prompt engineering','AI-assisted development','n8n workflow automation']],
+  ['rocket','Testing and practices',['Playwright (E2E)','Unit testing (Jest)','Code reviews','Debugging','Technical documentation']],
+  ['layers','Cloud and DevOps',['Docker','IIS','Octopus Deploy','GitHub Actions','CI/CD','Windows and Linux servers','AWS','Azure']],
+  ['tool','Tools and ways of working',['Agile / Scrum','Kanban','Git (GitHub, Bitbucket)','Jira','Confluence','Figma']]
+];
+const TICK=['Angular','TypeScript','C#','ASP.NET Core','SQL Server','PostgreSQL','RxJS','ngx-formly','SignalR','Entity Framework Core','Playwright','Docker','React','Next.js'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('skillList').innerHTML=SKILLS.map(([ic,t,items])=>
+  `<div class="row"><h3><svg class="skill-ic" aria-hidden="true"><use href="#i-${ic}"/></svg>${esc(t)}</h3><p class="items">${items.map(i=>`<span>${esc(i)}</span>`).join(' ')}</p></div>`).join('');
+const once=TICK.map(t=>`<span>${esc(t)}</span>`).join('');
+document.getElementById('track').innerHTML=once+once;
+document.getElementById('yr').textContent=new Date().getFullYear();
+const links=[...document.querySelectorAll('.nav a')];
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));
+}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>secIO.observe(s));
 
-    // Initialize particles for full-page background
-    particlesJS("particles-js", {
-        particles: {
-            number: {
-                value: 80,
-                density: {
-                    enable: true,
-                    value_area: 800
-                }
-            },
-            color: {
-                value: particleColor
-            },
-            shape: {
-                type: "circle",
-                stroke: {
-                    width: 0,
-                    color: "#000000"
-                },
-                polygon: {
-                    nb_sides: 5
-                },
-                image: {
-                    src: "img/github.svg",
-                    width: 100,
-                    height: 100
-                }
-            },
-            opacity: {
-                value: 0.5,
-                random: false,
-                anim: {
-                    enable: false,
-                    speed: 1,
-                    opacity_min: 0.1,
-                    sync: false
-                }
-            },
-            size: {
-                value: 5,
-                random: true,
-                anim: {
-                    enable: false,
-                    speed: 40,
-                    size_min: 0.1,
-                    sync: false
-                }
-            },
-            line_linked: {
-                enable: true,
-                distance: 150,
-                color: particleColor,
-                opacity: 0.4,
-                width: 1
-            },
-            move: {
-                enable: true,
-                speed: 6,
-                direction: "none",
-                random: false,
-                straight: false,
-                out_mode: "out",
-                bounce: false,
-                attract: {
-                    enable: false,
-                    rotateX: 600,
-                    rotateY: 1200
-                }
-            }
-        },
-        interactivity: {
-            detect_on: "canvas",
-            events: {
-                onhover: {
-                    enable: true,
-                    mode: "repulse"
-                },
-                onclick: {
-                    enable: true,
-                    mode: "push"
-                },
-                resize: true
-            },
-            modes: {
-                grab: {
-                    distance: 400,
-                    line_linked: {
-                        opacity: 1
-                    }
-                },
-                bubble: {
-                    distance: 400,
-                    size: 40,
-                    duration: 2,
-                    opacity: 8,
-                    speed: 3
-                },
-                repulse: {
-                    distance: 200,
-                    duration: 0.4
-                },
-                push: {
-                    particles_nb: 4
-                },
-                remove: {
-                    particles_nb: 2
-                }
-            }
-        },
-        retina_detect: true
-    });
+// mobile menu
+const btn=document.getElementById('menuBtn'),nav=document.getElementById('nav');
+const setMenu=o=>{nav.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);btn.setAttribute('aria-label',o?'Close menu':'Open menu');btn.querySelector('use').setAttribute('href',o?'#i-x':'#i-menu')};
+btn.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+// shorten long job lists on phones
+document.querySelectorAll('.job').forEach(j=>{
+  const n=j.querySelectorAll('li').length;if(n<=3)return;
+  j.classList.add('clamp');
+  const b=document.createElement('button');b.type='button';b.className='more';
+  const label=()=>b.textContent=j.classList.contains('clamp')?`Show all ${n} points`:'Show less';
+  label();b.addEventListener('click',()=>{j.classList.toggle('clamp');label()});
+  j.querySelector('ul').after(b);
 });
 
-// Theme toggle logic
-document.getElementById("theme-toggle").addEventListener("click", function () {
-    const body = document.body;
-    body.classList.toggle("dark");
-    body.classList.toggle("light");
-
-    const icon = document.getElementById("theme-toggle").querySelector("i");
-    icon.classList.toggle("fa-sun");
-    icon.classList.toggle("fa-moon");
-
-    // Check theme and update particle color
-    const isDarkMode = body.classList.contains("dark");
-    const particleColor = isDarkMode ? "#ffffff" : "#000000";  // White for dark mode, black for light mode
-
-    // Update particles color
-    pJSDom[0].pJS.particles.color.value = particleColor;
-    pJSDom[0].pJS.particles.line_linked.color = particleColor;
-    pJSDom[0].pJS.fn.particlesRefresh();
-});
-
-// Toggle the 'scrolled' class based on scroll position
-window.addEventListener('scroll', () => {
-    const header = document.querySelector('header');
-
-    if (window.scrollY > 50) {
-        header.classList.add('scrolled'); // Add 'scrolled' class when scrolling down
-    } else {
-        header.classList.remove('scrolled'); // Remove 'scrolled' class when at the top
-    }
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-    const sections = document.querySelectorAll("section");
-    const navLinks = document.querySelectorAll("#navbar .navbar-link");
-
-    // Handle active class on scroll
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    navLinks.forEach((link) => link.classList.remove("active"));
-                    const activeLink = document.querySelector(
-                        `#navbar a[href="#${entry.target.id}"]`
-                    );
-                    activeLink?.classList.add("active");
-                }
-            });
-        },
-        {
-            root: null,
-            threshold: 0.3, // Adjust threshold if needed
-        }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
-    // Handle active class on click
-    navLinks.forEach((link) => {
-        link.addEventListener("click", () => {
-            navLinks.forEach((lnk) => lnk.classList.remove("active"));
-            link.classList.add("active");
-        });
-    });
-});
+// reveal each section as one group
+const rv=document.querySelectorAll('.reveal');
+if('IntersectionObserver' in window){
+  const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revIO.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+  rv.forEach(el=>revIO.observe(el));
+}else rv.forEach(el=>el.classList.add('in'));
+}
